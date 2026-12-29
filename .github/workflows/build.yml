@@ -1,37 +1,27 @@
-name: Build Jar
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
+name: Build JAR
+on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Java 25
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           java-version: '25'
           distribution: 'temurin'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
-
-      - name: Unzip source
-        run: unzip -o "*.zip" -d extracted
-
-      - name: List files
-        run: ls -R extracted | head -n 100
-
+      - name: Unzip project
+        run: |
+          for f in *.zip; do unzip -o "$f"; done
+          ls -R | head -n 100
       - name: Build with Gradle
-        working-directory: extracted/warzone-evolution
-        run: gradle build
-
-      - name: Upload Jar
-        uses: actions/upload-artifact@v4
+        run: |
+          GRADLE=$(find . -name "gradlew" | head -n 1)
+          echo "Gradle found: $GRADLE"
+          DIR=$(dirname "$GRADLE")
+          cd "$DIR"
+          chmod +x gradlew
+          ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v4
         with:
-          name: WarzoneEvolution-Jar
-          path: extracted/warzone-evolution/build/libs/*.jar
+          name: Warzone-V3
+          path: "**/build/libs/*.jar"
